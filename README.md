@@ -2,7 +2,9 @@
 
 An interactive simulator of the Yamaha Lagenda 110 (T110SE, model code 2P3) for learning how the bike works and practising fault-finding. Start it, ride it, break it on purpose, then find the fault with a virtual multimeter, spark tester and compression gauge.
 
-Everything is in one HTML page with nothing to install: open `index.html` in any modern browser.
+**Open it here: https://elvin18tiran.github.io/lagenda-simulator/**
+
+Everything is in one HTML page with nothing to install: you can also download `index.html` and open it in any modern browser.
 
 ## What's inside
 
