@@ -1,6 +1,6 @@
 # Lagenda 110 systems simulator
 
-An interactive simulator of the Yamaha Lagenda 110 (T110SE, model code 2P3) for learning how the bike works and practising fault-finding. Start it, ride it, break it on purpose, then find the fault with a virtual multimeter, spark tester and compression gauge.
+An interactive simulator of the Yamaha Lagenda 110 (T110S, kick start only, rotary shift) for learning how the bike works and practising fault-finding. Start it, ride it, break it on purpose, then find the fault with a virtual multimeter, spark tester and compression gauge.
 
 **Open it here: https://elvin18tiran.github.io/lagenda-simulator/**
 
@@ -10,10 +10,10 @@ Everything is in one HTML page with nothing to install: you can also download `i
 
 - **Engine:** cutaway drawing, valve timing chart and a live dyno curve
 - **Fuel and air:** carburettor circuits (pilot, needle, choke) and the mixture they make
-- **Electrical:** wiring diagram with live currents, starting and charging
-- **Drive and brakes:** automatic clutch, 4-speed return-shift gearbox, brakes and a sprocket calculator
+- **Electrical:** wiring diagram with live currents and charging
+- **Drive and brakes:** automatic clutch, 4-speed rotary-shift gearbox (N-1-2-3-4-N), brakes and a sprocket calculator
 - **Test bench:** multimeter, spark tester and compression gauge
-- **Fault lab:** 54 faults to switch on, common complaints to load, and a mystery-customer mode
+- **Fault lab:** 50 faults to switch on, common complaints to load, and a mystery-customer mode
 - **Diagnose:** pick the symptoms and get likely causes ranked, with checks and fixes
 - **Specs and service:** specifications, wire colours and the service schedule
 
