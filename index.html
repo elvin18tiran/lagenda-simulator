@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lagenda 110 systems simulator</title>
-<meta name="description" content="Interactive simulator of the Yamaha Lagenda 110 (T110SE): engine, carburettor, wiring, clutch and gearbox. Start it, ride it, add faults and diagnose them.">
+<meta name="description" content="Interactive simulator of the Yamaha Lagenda 110 (T110S, kick start): engine, carburettor, wiring, clutch and gearbox. Start it, ride it, add faults and diagnose them.">
 <meta property="og:title" content="Lagenda 110 systems simulator">
 <meta property="og:description" content="Start it, ride it, break it on purpose and diagnose it: engine, carb, wiring and drivetrain of the Yamaha Lagenda 110 in one running model.">
 <meta property="og:type" content="website">
@@ -66,7 +66,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:30px;margin:0}
 <header class="top">
   <div>
     <h1>Lagenda 110 systems simulator</h1>
-    <p>Yamaha T110SE (2P3) built from the Yamaha parts catalogue, with service figures from the T115S owner&rsquo;s manual. Every number on screen comes from one running model of the bike.</p>
+    <p>Yamaha T110S, kick start and rotary shift, built from the Yamaha parts catalogue, with service figures from the T115S owner&rsquo;s manual. Every number on screen comes from one running model of the bike.</p>
   </div>
   <div class="acts">
     <button id="bSound" aria-pressed="true">Sound on</button>
@@ -87,12 +87,11 @@ kbd{font:600 13px/1 ui-monospace,Menlo,monospace;border:1px solid var(--line);bo
 <section class="keys panel" id="keysPanel" aria-label="Keyboard controls">
   <dl>
     <div><dt><kbd>I</kbd></dt><dd>Key on or off</dd></div>
-    <div><dt><kbd>Space</kbd> hold</dt><dd>Start button</dd></div>
-    <div><dt><kbd>K</kbd></dt><dd>Kickstart</dd></div>
+    <div><dt><kbd>K</kbd> or <kbd>Space</kbd></dt><dd>Kickstart</dd></div>
     <div><dt><kbd>W</kbd> or <kbd>&uarr;</kbd> hold</dt><dd>Open throttle</dd></div>
     <div><dt><kbd>S</kbd> or <kbd>&darr;</kbd> hold</dt><dd>Front brake</dd></div>
     <div><dt><kbd>B</kbd> hold</dt><dd>Rear brake</dd></div>
-    <div><dt><kbd>E</kbd> / <kbd>Q</kbd></dt><dd>Shift up (toe) / down (heel)</dd></div>
+    <div><dt><kbd>E</kbd> / <kbd>Q</kbd></dt><dd>Shift up (toe) / down (heel), round and round: N 1 2 3 4 N</dd></div>
     <div><dt><kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd></dt><dd>Turn left, cancel, right</dd></div>
     <div><dt><kbd>H</kbd> hold</dt><dd>Horn</dd></div>
     <div><dt><kbd>D</kbd></dt><dd>High or low beam</dd></div>
@@ -128,9 +127,8 @@ kbd{font:600 13px/1 ui-monospace,Menlo,monospace;border:1px solid var(--line);bo
   <div class="cluster"><svg id="clusterSvg" viewBox="0 0 360 212" role="img" aria-label="Instrument cluster"></svg></div>
   <div class="status" id="statusLine" aria-live="polite"><span id="stMain">Engine off</span><small id="stSub"></small></div>
   <div class="panel ctl">
-    <div class="g3">
+    <div class="g2">
       <button id="bKey" aria-pressed="false">Key OFF</button>
-      <button id="bStart" class="hold">Start</button>
       <button id="bKick">Kick</button>
     </div>
     <div>
@@ -152,6 +150,7 @@ kbd{font:600 13px/1 ui-monospace,Menlo,monospace;border:1px solid var(--line);bo
       <div class="gearbig" id="gearBig" aria-live="polite">N</div>
       <button id="bUp">Toe &#9650; up</button>
     </div>
+    <p class="note" style="margin:0">Rotary shift: N 1 2 3 4, then N again. Stopped in 4th, one toe press gives neutral.</p>
     <div class="g3">
       <button id="bTL">&#9664; Left</button>
       <button id="bTO">Signal off</button>
@@ -299,7 +298,7 @@ svg text{font-family:Barlow,system-ui,sans-serif}
 
 <div class="tab" id="t-drive" role="tabpanel">
   <h2>Clutch, gearbox, chain and brakes</h2>
-  <p class="lede">The centrifugal clutch takes up drive as revs rise; pressing the shift pedal also frees the plate clutch so the next gear can engage. On the centre stand the rear wheel spins but the speedometer, driven from the front wheel, stays at zero.</p>
+  <p class="lede">The centrifugal clutch takes up drive as revs rise; pressing the shift pedal also frees the plate clutch so the next gear can engage. The shift drum is rotary: it turns through N, 1, 2, 3, 4 and on to N again. On the centre stand the rear wheel spins but the speedometer, driven from the front wheel, stays at zero.</p>
   <div class="figwrap"><svg id="driveSvg" viewBox="0 0 900 370" role="img" aria-label="Clutch, gearbox and final drive"></svg></div>
   <div class="wide">
     <div class="panel">
@@ -325,7 +324,7 @@ svg text{font-family:Barlow,system-ui,sans-serif}
 
 <div class="tab" id="t-bench" role="tabpanel">
   <h2>Test bench</h2>
-  <p class="lede">The same tests you would do in the shed, run on the simulated bike. Readings change with the bike&rsquo;s state, so key on or off, cranking, idling or revving all matter, just as on the real thing.</p>
+  <p class="lede">The same tests you would do in the shed, run on the simulated bike. Readings change with the bike&rsquo;s state, so key on or off, kicking, idling or revving all matter, just as on the real thing.</p>
   <div id="bench"></div>
 </div>
 
@@ -404,8 +403,8 @@ const K = {
   Vd: 110.3e-6, rho: 1.16, amb: 30, Je: 0.0115, eta: 0.39, Ea: 43e6 / 14.7, Kp: 4e-5, aIdle: 0.0160,
   primary: 3.4, gears: [0, 38 / 12, 33 / 17, 29 / 21, 23 / 21],
   rW: 0.2879, mBike: 98, mRider: 70, CdA: 0.50, Jw: 0.13, JwF: 0.09, Jax: 0.0006,
-  bowlMax: 8, tankMax: 4.1, battCap: 5, R0: 0.045, fuseA: 7, vReg: 14.5, acReg: 13.5,
-  km: 0.0105, Rm: 0.2, Jm: 3.2e-5, Gs: 15, Ksc: 3.0, TbrR: 120, compOK: 1180
+  bowlMax: 8, tankMax: 4.1, battCap: 5, R0: 0.045, fuseA: 10, vReg: 14.5, acReg: 13.5,
+  TbrR: 120, compOK: 1180, mu: 0.8, redline: 10500
 };
 function defaults() {
   return { idleScrew: 0, airScrew: 1.75, plugGap: 0.65, valveIn: 0.05, valveEx: 0.08, chainSlack: 30, pedalFP: 30,
@@ -413,15 +412,15 @@ function defaults() {
 }
 function create() {
   return {
-    t: 0, key: false, startBtn: false, kickReq: false, kickT: 0, thIn: 0, th: 0, chokeIn: 0, choke: 0, bF: 0, bR: 0,
+    t: 0, key: false, kickReq: false, kickT: 0, thIn: 0, th: 0, chokeIn: 0, choke: 0, bF: 0, bR: 0,
     gear: 0, shiftT: 0, turn: 0, horn: false, hi: false, onStand: true,
     set: defaults(), f: {}, blown: {}, ld: {},
     w: 0, cyc: 0, fired: false, cv: 1, firedAvg: 0, pMis: 1, lam: 0.93, lamEff: 0.93, p: 1, q: 0, E: 0,
     Tind: 0, Tb: 0, TbAvg: 0, Pkw: 0, head: 30, bowl: 8, fuel: 3.0, cock: 0, fuelGs: 0, vac: 0, overflow: 0,
     carbon: 0.05, wet: 0, oilFoul: 0, lamAvg: 0.95, tAvg: 30, seized: false, knock: 0, tip: 0, cut: 0, termT: 0,
     running: false, wIn: 0, v: 0, wR: 0, odo: 12480, Tc: 0, slip: 0, speedo: 0,
-    soc: 0.9, ocv: 12.6, rb: 0.05, iMax: 0, vB: 12.6, vS: 0, iB: 0, iCh: 0, iS: 0, iFuse: 0, fuseOk: true, fuseH: 0,
-    relay: false, relayT: 0, wm: 0, acV: 0, flash: { on: false, t: 0, rate: 0, W: 0 }, gauge: 0,
+    soc: 0.9, ocv: 12.6, rb: 0.05, iMax: 0, vB: 12.6, vS: 0, iB: 0, iCh: 0, iFuse: 0, fuseOk: true, fuseH: 0,
+    over: 0, acV: 0, flash: { on: false, t: 0, rate: 0, W: 0 }, gauge: 0,
     brakeSw: false, swF: false, swR: false, stressHL: 0, stressBR: 0, e: null, ev: [], evT: []
   };
 }
@@ -511,7 +510,7 @@ function step(S, dt) {
     S.cut = 0.1 + Math.random() * 0.35; pushEv(S, 'cut');
   }
   if (S.termT > 0) S.termT -= dt;
-  else if (F('batt_term') && (S.relay || S.v > 2) && Math.random() < dt * 3 * F('batt_term')) S.termT = 0.05 + Math.random() * 0.15;
+  else if (F('batt_term') && (S.brakeSw || S.horn || S.v > 2) && Math.random() < dt * 3 * F('batt_term')) S.termT = 0.05 + Math.random() * 0.15;
   const keyed = S.key && S.fuseOk && S.cut <= 0;
   S.keyed = keyed;
   const soc = S.soc, cell = F('batt_cell') ? 1 : 0;
@@ -522,12 +521,9 @@ function step(S, dt) {
   let G = 0, Ic = 0;
   const L = S.ld; for (const k in L) L[k] = 0;
   const add = (k, g) => { G += g; L[k] = (L[k] || 0) + g; };
-  let coilOn = false;
   S.brakeSw = false; S.swF = false; S.swR = false;
   if (keyed) {
     Ic += 0.45;
-    coilOn = S.startBtn && !F('start_sw') && !F('relay_coil');
-    if (coilOn) add('relay', 1 / 4.2);
     S.swF = S.bF > 0.08; S.swR = F('brake_sw_on') > 0 || S.bR > 0.1;
     S.brakeSw = S.swF || S.swR;
     if (S.brakeSw) { if (F('brake_short')) add('short', 1 / 0.06); if (!F('brake_bulb') && !S.blown.brake) add('brake', 21 / 144); }
@@ -546,29 +542,15 @@ function step(S, dt) {
       add('head', hw / 144); add('tail', 11.8 / 144); add('meter', 6 / 144);
     }
   } else { S.flash.on = false; S.flash.t = 0; S.flash.rate = 0; }
-  // starter relay: pulls in above ~7 V on its coil, drops out below ~4.5 V
-  const coilV = coilOn ? S.vB : 0;
-  const want = S.relay ? coilV > 4.5 : coilV > 7.0;
-  if (want !== S.relay) { S.relayT += dt; if (S.relayT >= 0.025) { S.relay = want; S.relayT = 0; pushEv(S, 'click'); } } else S.relayT = 0;
-  const brush = F('starter_brush');
-  let gs = 0;
-  if (S.relay) {
-    let Rm = K.Rm * (1 + 3.5 * brush);
-    if (brush > 0.5 && Math.random() < 0.3) Rm *= 8;
-    gs = 1 / (Rm + 0.006 + 2.5 * F('relay_contacts'));
-  }
-  if (S.seized) S.wm = 0;
-  const Em = K.km * S.wm;
   const chOK = !F('reg_open') && !F('stator_charge');
   const iMax = chOK ? 6.5 * (1 - Math.exp(-Math.max(0, rpm - 1100) / 2600)) : 0;
   const vReg = F('reg_over') ? 16.9 : K.vReg;
-  const solve = (gb, g2, I) => (gb * ocv + I + g2 * Em - Ic) / (gb + g2 + G + 1e-4);
-  let gb = gD, V = solve(gb, gs, iMax), Ich = iMax;
-  if (gs > 0 && V < Em) { gs = 0; V = solve(gb, 0, iMax); }
-  if (V > ocv) { gb = gC; V = solve(gb, gs, iMax); }
-  if (V > vReg) { Ich = clamp((gb + gs + G + 1e-4) * vReg - gb * ocv - gs * Em + Ic, 0, iMax); V = solve(gb, gs, Ich); }
+  const solve = (gb, I) => (gb * ocv + I - Ic) / (gb + G + 1e-4);
+  let gb = gD, V = solve(gb, iMax), Ich = iMax;
+  if (V > ocv) { gb = gC; V = solve(gb, iMax); }
+  if (V > vReg) { Ich = clamp((gb + G + 1e-4) * vReg - gb * ocv + Ic, 0, iMax); V = solve(gb, Ich); }
   if (V < 0) V = 0;
-  S.vB = V; S.iCh = Ich; S.iS = gs > 0 ? Math.max(0, (V - Em) * gs) : 0; S.iB = gb * (ocv - V); S.iMax = iMax;
+  S.vB = V; S.iCh = Ich; S.iB = gb * (ocv - V); S.iMax = iMax;
   const iFuse = keyed ? G * V + (V > 6 ? Ic : 0) : 0;
   S.iFuse = iFuse;
   S.vS = keyed ? Math.max(0, V - 0.05 - 0.008 * iFuse) : 0;
@@ -596,20 +578,15 @@ function step(S, dt) {
   if (rpm < 60) S.firedAvg = Math.max(0, S.firedAvg - dt * 2);
   if (S.kickReq) { S.kickReq = false; if (w < 70 && !S.seized) { S.kickT = 0.15; pushEv(S, 'kick'); } }
   let Tk = 0;
-  if (S.kickT > 0) { S.kickT -= dt; Tk = 9.0; }
+  if (S.kickT > 0) { S.kickT -= dt; Tk = 9.0 * (1 - 0.95 * F('kick_slip')); }
   S.knock = (e.load > 0.55 && e.lamEff > 0.9) ? sstep(232, 262, S.head) : 0;
-  const Tm = K.km * S.iS;
-  const scMax = F('starter_clutch') ? 0.2 + 0.5 * (1 - F('starter_clutch')) : 80;
-  const Tsc = S.seized ? 0 : clamp(K.Ksc * (S.wm / K.Gs - w), 0, scMax);
-  S.wm = Math.max(0, S.wm + (Tm - Tsc / K.Gs - 0.0025 * clamp(S.wm / 20, 0, 1)) / K.Jm * dt);
-  if (S.seized) S.wm = 0;
   const fr = clamp(w / 1.2, 0, 1);
   const Tcomb = S.fired && rpm > 85 ? e.Tfire * S.cv * (1 - 0.3 * S.knock) : -e.Tcm * fr;
-  const Te = Tcomb - (e.Tf + e.Tpump) * fr + Tsc + Tk;
+  const Te = Tcomb - (e.Tf + e.Tpump) * fr + Tk;
   S.Tind = S.fired ? e.Tfire : 0;
   S.Tb = Tcomb - (e.Tf + e.Tpump) * fr;
   S.TbAvg += (S.Tb - S.TbAvg) * Math.min(1, dt / 0.4);
-  S.cranking = (S.relay && S.iS > 1) || S.kickT > 0;
+  S.cranking = S.kickT > 0 || (!S.running && !S.seized && rpm > 60);
 
   // ---- clutch, gearbox, chain, wheel ----
   const g = S.gear, N = ratio(S, g), r = K.rW;
@@ -634,7 +611,7 @@ function step(S, dt) {
   const capCF = 24 * (1 - 0.8 * cw) * sstep(engR - 350, engR + 1500, rpm);
   const plates = S.shiftT > 0 ? 0 : 26 * (1 - 0.55 * cw);
   const drag = (0.24 + 1.6 * cd) * (1 + 0.6 * clamp((70 - S.head) / 40, 0, 1));
-  const capF = Math.max(drag, Math.min(capCF, plates)), capO = Math.max(drag, plates * 0.9);
+  const capF = Math.max(drag, Math.min(capCF, plates)), grip = g && !S.onStand ? 0.5 * K.mu * m * 9.81 * r / N : 1e3, capO = Math.max(drag, Math.min(plates * 0.9, grip));
   let Jv, Tv;
   if (g) { Jv = Jwheel / (N * N); Tv = -(Tres + Tgrav) / N; } else { Jv = K.Jax; Tv = -0.01 * clamp(S.wIn, 0, 1); }
   const dw = w - S.wIn;
@@ -709,13 +686,16 @@ function step(S, dt) {
   S.running = S.w * RPM > 350 && S.firedAvg > 0.3;
 }
 
+// Rotary drum: five positions in a ring (N 1 2 3 4), so 4th up is N, and N down is 4th.
 function shift(S, dir) {
   if (S.shiftT > 0) return 0;
-  const ng = clamp(S.gear + dir, 0, 4);
-  if (ng === S.gear) return 0;
+  const ng = (S.gear + dir + 5) % 5, kmh = S.v * 3.6;
   S.gear = ng; S.shiftT = 0.3;
   S.wIn = ng ? S.wR * ratio(S, ng) : S.w;
   pushEv(S, 'shift');
+  S.over = ng ? S.wIn * RPM : 0;
+  if (kmh > 10 && S.over > K.redline) pushEv(S, 'overrev');
+  else if (kmh > 10 && !ng) pushEv(S, dir > 0 ? 'rollN' : 'rollN1');
   if (S.th > 0.3 && S.w * RPM > 2500) pushEv(S, 'shock');
   if ((S.f.clutch_drag || 0) > 0.3 && S.w * RPM > 600) pushEv(S, 'clunk');
   return 1;
@@ -759,7 +739,7 @@ function park(S, hours) {
   const drainA = 0.0003 + 0.06 * (S.f.drain || 0) + keyLoad;
   const ah = drainA * hours + 0.0015 * K.battCap * hours / 24;
   S.soc = clamp(S.soc - ah / K.battCap, 0, 1);
-  S.head = K.amb; S.w = 0; S.wm = 0; S.wIn = 0; S.wR = 0; S.v = 0; S.firedAvg = 0;
+  S.head = K.amb; S.w = 0; S.wIn = 0; S.wR = 0; S.v = 0; S.firedAvg = 0;
   S.wet = Math.max(0, S.wet - hours * 0.08);
   S.bowl = (S.f.float_flood ? K.bowlMax : Math.max(0, S.bowl - hours * 0.05));
   return ah;
@@ -784,12 +764,9 @@ const SRC = {
 const SYMPTOMS = [
   ['Starting', [
     ['dead', 'Nothing works with the key ON (no indicator lights, no horn)'],
-    ['noclick', 'Start button does nothing, no click (lights and horn work)'],
-    ['click', 'Start button: relay clicks or chatters, engine doesn’t turn'],
-    ['slowcrank', 'Starter turns the engine slowly or struggles'],
-    ['whir', 'Starter whirs but the engine doesn’t turn'],
+    ['weakelec', 'Horn and signals weak or dim with the engine off'],
+    ['kickslip', 'Kick lever goes down without turning the engine'],
     ['nostart', 'Engine turns over normally but won’t start'],
-    ['kickonly', 'Starts with the kickstarter, not with the button'],
     ['hardcold', 'Hard to start from cold'],
     ['hardhot', 'Hard to start when hot'],
     ['chokeonly', 'Only keeps running with the choke on']]],
@@ -838,7 +815,7 @@ const SYMPTOMS = [
     ['t_nospark', 'Spark test: no spark'],
     ['t_weakspark', 'Spark test: weak, orange or intermittent'],
     ['t_lowcomp', 'Compression below about 800 kPa'],
-    ['t_nofuel', 'No fuel reaches the carburettor while cranking'],
+    ['t_nofuel', 'No fuel reaches the carburettor while kicking'],
     ['t_chargelow', 'Below 13 V at the battery at 5,000 rpm'],
     ['t_chargehigh', 'Above 15.5 V at the battery at 5,000 rpm'],
     ['t_battlow', 'Battery below 12.4 V after resting'],
@@ -853,57 +830,37 @@ const set = (k, v) => S => { S.set[k] = v; };
 const FAULTS = [
   // Battery and starting
   { id: 'batt_flat', sys: 'Battery and starting', name: 'Battery discharged', lvl: 1, c: 3,
-    story: 'Bike sat for two weeks. The button only clicks, but it kicks over.',
-    sym: { click: .8, slowcrank: 1, kickonly: 1, dead: .3, t_battlow: 1, flatpark: .6 },
-    confirm: ['Resting voltage under about 12.2 V with the key off.', 'Voltage collapses below about 9.6 V while cranking.'],
+    story: 'Bike sat for two weeks. It still kick-starts, but the horn croaks and the signals are dim.',
+    sym: { weakelec: 1, dead: .3, t_battlow: 1, flatpark: .6 },
+    confirm: ['Resting voltage under about 12.2 V with the key off.', 'Voltage drops further with the horn and brake light on together.'],
     fix: 'Charge it with a constant-voltage charger (the manual warns that a conventional charger damages sealed batteries), then find why it went flat: drain or charging.',
     act: 'Charge the battery', apply: S => { S.soc = 0.08; }, repair: S => { S.soc = 1; } },
   { id: 'batt_sulf', sys: 'Battery and starting', name: 'Battery worn out (sulphated)', sev: .65, param: 1, lvl: 2, c: 3,
-    story: 'Cranks slower every morning. The kickstarter starts it every time.',
-    sym: { slowcrank: 1, click: .7, kickonly: 1, flatpark: .5, t_battlow: .4 },
-    confirm: ['It charges to a decent resting voltage but sags below about 9.6 V when cranking.', 'Cranking speed improves with a jump from a good battery.'],
+    story: 'Charged it twice, but the horn still croaks when the brake light is on. Fine once the engine revs.',
+    sym: { weakelec: 1, flatpark: .5, t_battlow: .4 },
+    confirm: ['It charges to a decent resting voltage but sags by more than about 0.7 V with the horn and brake light on, engine off.', 'The horn sounds normal with a good battery connected.'],
     fix: 'Replace the battery: YB5L-B 12V 5Ah (4VC-H2110-00 in the parts catalogue).', act: 'Replace the battery', part: '4VC-H2110-00' },
   { id: 'batt_cell', sys: 'Battery and starting', name: 'Battery shorted cell', lvl: 3, c: 1,
     story: 'Battery suddenly dead and won’t hold a charge.',
-    sym: { click: .8, kickonly: .6, slowcrank: .8, t_battlow: 1, flatpark: .6, flatride: .4, dead: .3 },
+    sym: { weakelec: .8, t_battlow: 1, flatpark: .6, flatride: .4, dead: .3 },
     confirm: ['Resting voltage stuck around 10.5 V even after a long charge.'],
     fix: 'Replace the battery.', act: 'Replace the battery', part: '4VC-H2110-00' },
   { id: 'batt_term', sys: 'Battery and starting', name: 'Loose or corroded battery terminal', sev: .7, param: 1, lvl: 3, c: 2,
     story: 'Sometimes dead, sometimes fine. Jiggling under the seat brings it back.',
-    sym: { dead: .7, click: 1, cutout: .5, noclick: .3 },
-    confirm: ['Battery posts read fine, but the cable lugs read lower when cranking (more than 0.5 V difference).', 'White or green deposits on the terminals.'],
+    sym: { dead: .7, weakelec: .7, cutout: .6 },
+    confirm: ['Battery posts read fine, but the cable lugs read lower with the horn on (more than 0.3 V difference).', 'White or green deposits on the terminals.'],
     fix: 'Clean the posts and lugs, tighten, protect with petroleum jelly.', act: 'Clean and tighten battery terminals' },
   { id: 'fuse_blown', sys: 'Battery and starting', name: 'Main fuse blown', lvl: 1, c: 2,
     story: 'Totally dead after fitting a phone charger.',
-    sym: { dead: 1, noclick: .4, fuseblows: .6 },
+    sym: { dead: 1, fuseblows: .6 },
     confirm: ['Fuse has no continuity. Look for a short before fitting the new one.'],
-    fix: 'Fit the specified fuse: 7 A for the T110SE in the parts catalogue (the 115 manual says 7.5 A). Never a bigger one.',
+    fix: 'Fit the specified fuse: 10 A (2W8-H2151-00) for the kick-only T110S in the parts catalogue. Never a bigger one.',
     act: 'Replace the main fuse', apply: S => { S.fuseOk = false; }, repair: S => { S.fuseOk = true; S.fuseH = 0; } },
-  { id: 'relay_contacts', sys: 'Battery and starting', name: 'Starter relay contacts burnt', lvl: 2, c: 2,
-    story: 'One click when I press start, nothing else. Battery is new.',
-    sym: { click: 1, kickonly: .8 },
-    confirm: ['More than 1 V across the two big relay terminals while pressing start.', 'Starter spins when the big terminals are bridged with a heavy lead (expect a spark).'],
-    fix: 'Replace the starter relay (5TN-H1940-00).', act: 'Replace the starter relay', part: '5TN-H1940-00' },
-  { id: 'relay_coil', sys: 'Battery and starting', name: 'Starter relay coil open', lvl: 3, c: 1,
-    story: 'Start button does nothing at all. Horn and lights are fine.',
-    sym: { noclick: 1, kickonly: .8 },
-    confirm: ['Battery voltage reaches the relay coil when pressing start, but no click.', 'Coil resistance open (normally a few ohms).'],
-    fix: 'Replace the starter relay (5TN-H1940-00).', act: 'Replace the starter relay', part: '5TN-H1940-00' },
-  { id: 'start_sw', sys: 'Battery and starting', name: 'Start switch contacts dirty', lvl: 2, c: 2,
-    story: 'Pressing start does nothing. Kickstarter is fine.',
-    sym: { noclick: 1, kickonly: .8 },
-    confirm: ['No continuity across the start switch when pressed.', 'No voltage at the relay coil when pressing start.'],
-    fix: 'Clean the contacts in the right handlebar switch or replace it.', act: 'Clean the start switch' },
-  { id: 'starter_brush', sys: 'Battery and starting', name: 'Starter brushes worn', sev: .7, param: 1, lvl: 3, c: 2,
-    story: 'Starter turns slowly even with a new battery.',
-    sym: { slowcrank: 1, click: .3, kickonly: .7 },
-    confirm: ['Battery stays above 10 V while cranking, yet cranking is slow.', 'Brushes short on inspection.'],
-    fix: 'Fit a brush set (5TP-H1801-00) or a starting motor (2P0-H1800-01).', act: 'Fit starter brushes', part: '5TP-H1801-00' },
-  { id: 'starter_clutch', sys: 'Battery and starting', name: 'Starter one-way clutch slipping', sev: 1, param: 1, lvl: 2, c: 2,
-    story: 'Starter whirs fast, engine doesn’t turn.',
-    sym: { whir: 1, kickonly: .9 },
-    confirm: ['Starter spins freely while the engine stays still; the kickstarter works.'],
-    fix: 'Rebuild the starter clutch (outer assy 5HV-E5580-00, springs and caps) and check the starter wheel.', act: 'Rebuild the starter clutch', part: '5HV-E5580-00' },
+  { id: 'kick_slip', sys: 'Battery and starting', name: 'Kick starter slipping (ratchet or one-way clutch)', sev: 1, param: 1, lvl: 1, c: 2,
+    story: 'The kick lever drops with no resistance and the engine hardly turns.',
+    sym: { kickslip: 1 },
+    confirm: ['The lever swings down without the usual push back from compression.', 'Compression is fine when the engine is turned by the rotor nut, so the drive from the lever is slipping.'],
+    fix: 'Right cover off: check the one-way clutch rollers behind the clutch (93606-10227, three) first. The kick ratchet wheel (4NR-E5671-00) and its clip (90468-23194) sit inside the crankcase, so they need the engine split.', act: 'Repair the kick starter drive', part: '4NR-E5671-00' },
   { id: 'drain', sys: 'Battery and starting', name: 'Current drain with the key off', sev: .8, param: 1, lvl: 3, c: 2,
     story: 'Battery flat after two days parked, fine with daily riding.',
     sym: { flatpark: 1, t_battlow: .6 },
@@ -912,7 +869,7 @@ const FAULTS = [
   // Charging
   { id: 'reg_open', sys: 'Charging', name: 'Regulator/rectifier not charging', lvl: 2, c: 3,
     story: 'Battery goes flat after a week of riding. Lights are fine.',
-    sym: { flatride: 1, flatpark: .4, t_chargelow: 1, slowcrank: .4 },
+    sym: { flatride: 1, flatpark: .4, t_chargelow: 1, weakelec: .4 },
     confirm: ['Battery stays under 13 V at 5,000 rpm.', 'Charging coil resistance and output are fine, so the regulator is the suspect.'],
     fix: 'Replace the rectifier/regulator (5VW-H1960-00).', act: 'Replace the regulator/rectifier', part: '5VW-H1960-00' },
   { id: 'reg_over', sys: 'Charging', name: 'Regulator overcharging', lvl: 3, c: 1,
@@ -954,12 +911,12 @@ const FAULTS = [
     confirm: ['Weak spark on a tester when hot.', 'Secondary resistance out of range, though a coil can measure fine cold and still fail hot.'],
     fix: 'Replace the ignition coil (5TN-H2310-01).', act: 'Replace the ignition coil', part: '5TN-H2310-01' },
   { id: 'pickup_open', sys: 'Ignition', name: 'Pickup coil open', lvl: 3, c: 1,
-    story: 'Died suddenly while riding. Cranks well, no spark.',
+    story: 'Died suddenly while riding. Kicks over well, no spark.',
     sym: { nostart: 1, t_nospark: 1 },
     confirm: ['Pickup coil resistance open (same-era Yamahas: 248 to 372 Ω).', 'The CDI has battery voltage, still no spark.'],
     fix: 'Replace the pickup coil (part of the stator assembly 5TN-H1410-00 in the parts catalogue).', act: 'Replace the pickup coil', part: '5TN-H1410-00' },
   { id: 'cdi_dead', sys: 'Ignition', name: 'CDI unit failed', lvl: 3, c: 1,
-    story: 'Cranks fine, no spark. Coil and pickup measure fine.',
+    story: 'Kicks over fine, no spark. Coil and pickup measure fine.',
     sym: { nostart: 1, t_nospark: 1 },
     confirm: ['Battery voltage at the CDI with the key ON, pickup and coil test fine, still no spark: CDI by elimination.'],
     fix: 'Swap in a known-good CDI (5TF-H5540-00) before buying one.', act: 'Replace the CDI unit', part: '5TF-H5540-00' },
@@ -978,7 +935,7 @@ const FAULTS = [
   { id: 'vac_hose', sys: 'Fuel and air', name: 'Fuel cock vacuum hose cracked', lvl: 2, c: 2,
     story: 'Starts fine, dies after a minute or two, restarts after a wait.',
     sym: { dies: 1, t_nofuel: .9, lowpower: .3 },
-    confirm: ['Fuel hose off at the carb: nothing flows while cranking.', 'Fuel flows when vacuum is applied to the fuel cock’s vacuum port.'],
+    confirm: ['Fuel hose off at the carb: nothing flows while kicking it over.', 'Fuel flows when vacuum is applied to the fuel cock’s vacuum port.'],
     fix: 'Replace the vacuum hose and check the fuel cock diaphragm.', act: 'Replace the vacuum hose' },
   { id: 'tank_net', sys: 'Fuel and air', name: 'Tank filter net clogged', sev: .75, param: 1, lvl: 3, c: 2,
     story: 'Dies or loses power on long full-throttle runs, fine in town.',
@@ -1148,22 +1105,14 @@ const PARTS = {
     what: 'Turns the charging coil’s AC into DC for the battery and clips the lighting coil so the bulbs get a steady voltage.',
     spec: 'DC 14.1 to 14.9 V, AC lighting 13.0 to 14.0 V (W)', faults: ['reg_open', 'reg_over'] },
   battery: { name: 'Battery', part: 'YB5L-B 12V 5Ah, 4VC-H2110-00', src: 'P',
-    what: 'Stores energy for the starter and runs the CDI, indicators, horn and brake light. The 115 manual lists a sealed GTZ4S-MF 12V 3.5Ah instead.',
+    what: 'This bike has no starter motor, so the battery only runs the CDI, indicators, horn and brake light. The 115 manual lists a sealed GTZ4S-MF 12V 3.5Ah instead.',
     spec: 'About 12.6 V or more when full and rested', faults: ['batt_flat', 'batt_sulf', 'batt_cell', 'batt_term', 'drain'] },
-  fuse: { name: 'Main fuse', part: '7 A, 27V-82151-00 (T110SE)', src: 'P',
-    what: 'Protects everything after the battery except the starter motor cable. The kick-only T110S uses 10 A; the 115 manual says 7.5 A.',
-    spec: '7 A (T110SE)', faults: ['fuse_blown', 'brake_short'] },
+  fuse: { name: 'Main fuse', part: '10 A, 2W8-H2151-00; holder 2P0-H2150-00', src: 'P',
+    what: 'Protects everything the battery feeds. 10 A is for the kick-only T110S; the electric-start T110SE uses 7 A.',
+    spec: '10 A (T110S)', faults: ['fuse_blown', 'brake_short'] },
   mainsw: { name: 'Main switch (key)', part: '2P3-H252E-00', src: 'P',
     what: 'Key ON connects the battery to the brown (switched) circuit that feeds the CDI and accessories.',
     spec: 'Continuity with key ON', faults: ['key_contact'] },
-  startsw: { name: 'Start switch (right handlebar)', part: '1S8-H3976-01 switch', src: 'P',
-    what: 'Energises the starter relay coil.', spec: 'Continuity when pressed', faults: ['start_sw'] },
-  relay: { name: 'Starter relay', part: '5TN-H1940-00', src: 'P',
-    what: 'A heavy-duty switch: a small coil current closes big contacts that carry 20 to 50 A to the starter.',
-    spec: 'Pulls in around 7 V, drops out near 4.5 V (A); under 0.3 V across the contacts when cranking', faults: ['relay_contacts', 'relay_coil'] },
-  starter: { name: 'Starting motor', part: '2P0-H1800-01, brush set 5TP-H1801-00', src: 'P',
-    what: 'Turns the crank through a reduction gear and a one-way starter clutch on the flywheel.',
-    spec: 'Typical cranking 15 to 40 A, 350 to 500 rpm (A)', faults: ['starter_brush', 'starter_clutch'] },
   cdi: { name: 'CDI unit (DC type)', part: '5TF-H5540-00', src: 'P',
     what: 'Charges a capacitor to a few hundred volts from the 12 V supply, then dumps it into the ignition coil when the pickup signals.',
     spec: 'Needs battery voltage with the key ON (DC-CDI per the 115 manual)', faults: ['cdi_dead'] },
@@ -1203,7 +1152,7 @@ const SPECS = [
     ['Compression (cranking, throttle open)', 'Roughly 1,000 to 1,300 kPa when healthy; compare, don’t obsess', 'A']]],
   ['Transmission', [
     ['Clutch', 'Wet multi-plate with centrifugal automatic engagement; 5 friction, 3 steel plates', 'P'],
-    ['Gearbox', 'Constant-mesh 4-speed, N-1-2-3-4, toe up, heel down', 'M'],
+    ['Gearbox', 'Constant-mesh 4-speed, rotary shift: N-1-2-3-4 and round to N again. Toe up, heel down', 'M'],
     ['Gear teeth listed', 'Main axle 12T, pinions 17T/21T/21T; wheels 38T, 33T, 29T, 23T', 'P'],
     ['Ratios used here', '1st 3.17, 2nd 1.94, 3rd 1.38, 4th 1.10 (derived from those teeth)', 'A'],
     ['Primary reduction', 'Not listed; 3.40 assumed', 'A'],
@@ -1212,7 +1161,8 @@ const SPECS = [
   ['Electrical', [
     ['Ignition', 'DC-CDI', 'M'],
     ['Battery', 'YB5L-B 12V 5Ah (115 manual: GTZ4S-MF 12V 3.5Ah)', 'P'],
-    ['Main fuse', '7 A on the T110SE, 10 A on the kick-only T110S (115 manual: 7.5 A)', 'P'],
+    ['Starting', 'Kick only (T110S): no starter motor, relay, starter clutch or start switch', 'P'],
+    ['Main fuse', '10 A (T110S). The electric-start T110SE uses 7 A', 'P'],
     ['Charging voltage', '14.1 to 14.9 V DC; lighting 13.0 to 14.0 V AC', 'W'],
     ['Pickup coil', '248 to 372 Ω', 'W'],
     ['Charging coil, lighting coil', '0.32 to 0.48 Ω, 0.24 to 0.36 Ω', 'W'],
@@ -1234,7 +1184,8 @@ const DIFFS = [
   ['Engine', '113.7 cc, 50.0 × 57.9 mm', 'About 110 cc, 51.0 × 54.0 mm'],
   ['Spark plug', 'NGK CR6HSA (resistor type)', 'NGK C6HSA'],
   ['Battery', 'GTZ4S-MF 12V 3.5Ah sealed', 'YB5L-B 12V 5Ah'],
-  ['Main fuse', '7.5 A', '7 A (T110SE), 10 A (T110S)'],
+  ['Starting', 'Electric and kick', 'Kick only (T110S, this bike)'],
+  ['Main fuse', '7.5 A', '10 A (T110S)'],
   ['Final drive', '13T / 41T', '15T / 36T, chain 428 × 103L'],
   ['Oil filter', 'Replaceable element', 'Rotary (centrifugal) filter and strainer'],
   ['Fuel system', 'Mentions fuel injection and an engine warning light', 'Carburettor, no warning light'],
@@ -1283,16 +1234,16 @@ const WIRES = [
   ['W', 'White', 'Charging coil', '#e8e8e8'], ['Y', 'Yellow', 'Lighting coil, high beam', '#f0c419'], ['G', 'Green', 'Low beam', '#2e9d44'],
   ['L', 'Blue', 'Tail and position lights', '#2f6fd6'], ['Sb', 'Sky blue', 'Neutral switch', '#68c3f0'], ['G/Y', 'Green/yellow', 'Brake light', '#7dbb2f'],
   ['Ch', 'Chocolate', 'Left turn', '#5a3418'], ['Dg', 'Dark green', 'Right turn', '#1d5e2c'], ['Br/W', 'Brown/white', 'Flasher relay output', '#a0703e'],
-  ['P', 'Pink', 'Horn', '#ef8fb8'], ['O', 'Orange', 'Ignition coil primary', '#f08a24'], ['L/W', 'Blue/white', 'Start switch to relay', '#6c95e0']
+  ['P', 'Pink', 'Horn', '#ef8fb8'], ['O', 'Orange', 'Ignition coil primary', '#f08a24']
 ];
 
 // Bench meter points. read(S, SIM) returns { v: number|null, txt, unit, note, ok: true/false/null, spec, src }
 const fmtR = r => r === Infinity ? 'OL' : r;
 const POINTS = [
-  { id: 'bat', g: 'Battery and supply', label: 'Battery posts (DC V)', mode: 'DCV', hint: 'Any state. Compare key off, cranking and 5,000 rpm.',
-    read: (S) => { const post = S.ocv - S.iB * Math.max(0, S.rb - 0.3 * (S.f.batt_term || 0)); return { v: post, unit: 'V', spec: 'Rested 12.6 V or more full; cranking above 9.6 V; 14.1 to 14.9 V at 5,000 rpm', src: 'W',
-      ok: S.w < 10 && !S.relay ? post >= 12.4 : S.relay ? post >= 9.6 : null }; } },
-  { id: 'lug', g: 'Battery and supply', label: 'Battery cable lugs (DC V)', mode: 'DCV', hint: 'Compare with the posts while cranking.',
+  { id: 'bat', g: 'Battery and supply', label: 'Battery posts (DC V)', mode: 'DCV', hint: 'Any state. Compare key off, horn plus brake light, and 5,000 rpm.',
+    read: (S) => { const post = S.ocv - S.iB * Math.max(0, S.rb - 0.3 * (S.f.batt_term || 0)); return { v: post, unit: 'V', spec: 'Rested 12.6 V or more full; above about 11.8 V with horn and brake light on; 14.1 to 14.9 V at 5,000 rpm', src: 'W',
+      ok: S.w >= 10 ? null : S.iB > 3 ? post >= 11.8 : post >= 12.4 }; } },
+  { id: 'lug', g: 'Battery and supply', label: 'Battery cable lugs (DC V)', mode: 'DCV', hint: 'Compare with the posts while sounding the horn.',
     read: S => ({ v: S.vB, unit: 'V', spec: 'Within about 0.2 V of the posts', src: 'A' }) },
   { id: 'brown', g: 'Battery and supply', label: 'Brown wire (key-switched) to ground', mode: 'DCV', hint: 'Key ON.',
     read: S => ({ v: S.vS, unit: 'V', spec: 'Same as battery with the key ON', src: 'A', ok: S.key ? S.vS > S.vB - 0.5 : null }) },
@@ -1302,16 +1253,6 @@ const POINTS = [
     read: S => { const bad = (S.f.key_contact || 0) > 0 && Math.random() < 0.35; return { v: bad ? Infinity : 0.2, unit: 'Ω', spec: 'Steady near 0 Ω', src: 'A', ok: !bad, note: S.f.key_contact ? 'Reading jumps while wiggling' : '' }; } },
   { id: 'drain', g: 'Battery and supply', label: 'Key-off current (ammeter in series with the negative lead)', mode: 'mA', hint: 'Key OFF.',
     read: S => { const ma = S.key ? 470 + (S.brakeSw ? 1750 : 0) : 0.3 + 60 * (S.f.drain || 0); return { v: ma, unit: 'mA', spec: 'Under about 1 mA with the key off', src: 'A', ok: S.key ? null : ma < 1, note: S.key ? 'Turn the key OFF for this test' : '' }; } },
-  { id: 'startA', g: 'Starting', label: 'Starter current (clamp meter on the starter cable)', mode: 'A', hint: 'Press start.',
-    read: S => ({ v: S.iS, unit: 'A', spec: 'Typically 15 to 40 A while cranking', src: 'A', ok: S.relay ? S.iS > 8 && S.iS < 55 : null }) },
-  { id: 'relayDrop', g: 'Starting', label: 'Across the starter relay’s big terminals', mode: 'DCV', hint: 'Press start.',
-    read: S => { const v = S.relay ? S.iS * (0.006 + 2.5 * (S.f.relay_contacts || 0)) : (S.vB > 1 ? S.vB : 0); return { v, unit: 'V', spec: 'Under 0.3 V while cranking', src: 'A', ok: S.relay ? v < 0.3 : null }; } },
-  { id: 'relayCoilV', g: 'Starting', label: 'Starter relay coil terminal to ground', mode: 'DCV', hint: 'Key ON, press start.',
-    read: S => { const v = S.keyed && S.startBtn && !S.f.start_sw ? S.vS : 0; return { v, unit: 'V', spec: 'Battery voltage while pressing start', src: 'A', ok: S.startBtn && S.key ? v > 8 : null }; } },
-  { id: 'relayCoilR', g: 'Starting', label: 'Starter relay coil resistance', mode: 'Ω', hint: 'Relay unplugged.',
-    read: S => ({ v: S.f.relay_coil ? Infinity : 4.2, unit: 'Ω', spec: 'A few ohms', src: 'A', ok: !S.f.relay_coil }) },
-  { id: 'startSw', g: 'Starting', label: 'Start switch continuity (pressed)', mode: 'Ω', hint: 'Switch connector unplugged.',
-    read: S => ({ v: S.f.start_sw ? Infinity : 0.3, unit: 'Ω', spec: 'Near 0 Ω pressed', src: 'A', ok: !S.f.start_sw }) },
   { id: 'chgR', g: 'Charging', label: 'Charging coil resistance', mode: 'Ω', hint: 'Stator connector unplugged.',
     read: S => ({ v: S.f.stator_charge ? Infinity : 0.41, unit: 'Ω', spec: '0.32 to 0.48 Ω', src: 'W', ok: !S.f.stator_charge }) },
   { id: 'lgtR', g: 'Charging', label: 'Lighting coil resistance', mode: 'Ω', hint: 'Stator connector unplugged.',
@@ -1375,8 +1316,7 @@ function warmBoot(keepFaults) {
   if (set) S.set = set;
   S.f = f;
   S.key = true; S.head = 105;
-  for (let i = 0; i < 4000 && !S.running; i++) { S.startBtn = true; SIM.step(S, 0.001); }
-  S.startBtn = false;
+  for (let i = 0; i < 8000 && !S.running; i++) { if (i % 900 === 0) S.kickReq = true; SIM.step(S, 0.001); }
   if (S.running) { S.head = 105; for (let i = 0; i < 3000; i++) SIM.step(S, 0.001); }
   S.ev.length = 0; S.evT.length = 0;
   UI.log.length = 0; UI.dynoDirty = true;
@@ -1406,6 +1346,7 @@ function buildCluster() {
   const lamps = [['L', '◀', 236, 24, '#38d25a'], ['N', 'N', 268, 24, '#38d25a'], ['HI', 'HI', 300, 24, '#3d8bff'], ['R', '▶', 332, 24, '#38d25a'],
     ['1', '1', 236, 54, '#ffb020'], ['2', '2', 268, 54, '#ffb020'], ['3', '3', 300, 54, '#ffb020'], ['4', '4', 332, 54, '#ffb020']];
   for (const [id, lab, x, y, col] of lamps) t += `<g id="lp${id}" data-col="${col}"><rect x="${x - 14}" y="${y - 12}" width="28" height="24" rx="6" fill="#23262c" stroke="#3a3f48"/><text x="${x}" y="${y + 5}" font-size="14" font-weight="700" text-anchor="middle" fill="#59606b">${lab}</text></g>`;
+  t += `<text x="284" y="85" fill="#9aa3b0" font-size="12" font-weight="600" text-anchor="middle" letter-spacing="1">ROTARY SHIFT</text>`;
   const fx = 288, fy = 160, FR = 46;
   for (let k = 0; k <= 4; k++) { const a = (-60 + 30 * k) * Math.PI / 180; t += `<line x1="${(fx + Math.sin(a) * FR).toFixed(1)}" y1="${(fy - Math.cos(a) * FR).toFixed(1)}" x2="${(fx + Math.sin(a) * (FR - 7)).toFixed(1)}" y2="${(fy - Math.cos(a) * (FR - 7)).toFixed(1)}" stroke="#dfe4ea" stroke-width="1.6"/>`; }
   const arc = (a0, a1, r) => { const p = a => [fx + Math.sin(a * Math.PI / 180) * r, fy - Math.cos(a * Math.PI / 180) * r]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
@@ -1470,7 +1411,6 @@ function shiftGear(d) {
 }
 function bindControls() {
   $('#bKey').addEventListener('click', () => { S.key = !S.key; syncControls(); audioInit(); });
-  holdBtn($('#bStart'), () => { S.startBtn = true; }, () => { S.startBtn = false; });
   $('#bKick').addEventListener('click', () => { S.kickReq = true; audioInit(); });
   const rTh = $('#rTh');
   rTh.addEventListener('input', () => { UI.slider = rTh.value / 100; UI.gov = 0; });
@@ -1493,14 +1433,14 @@ function bindControls() {
   $('#bReset').addEventListener('click', () => { warmBoot(false); toast('Bike reset: healthy, warm, idling on the centre stand.'); refreshAll(); });
   $('#bSound').addEventListener('click', () => { UI.sound = !UI.sound; setPressed($('#bSound'), UI.sound); $('#bSound').textContent = UI.sound ? 'Sound on' : 'Sound off'; if (UI.sound) audioInit(); if (AU.master) AU.master.gain.value = UI.sound ? 0.55 : 0; });
   $('#bKeys').addEventListener('click', () => { const p = $('#keysPanel'); const on = !p.classList.contains('on'); p.classList.toggle('on', on); $('#bKeys').setAttribute('aria-expanded', on); });
-  const keyMap = { w: 'th', arrowup: 'th', s: 'bf', arrowdown: 'bf', b: 'br', h: 'horn', ' ': 'start' };
+  const keyMap = { w: 'th', arrowup: 'th', s: 'bf', arrowdown: 'bf', b: 'br', h: 'horn' };
   addEventListener('keydown', e => {
     const tg = e.target; if (tg && (tg.tagName === 'INPUT' && tg.type !== 'range' || tg.tagName === 'SELECT' || tg.tagName === 'TEXTAREA')) return;
     const k = e.key.toLowerCase();
     if (keyMap[k]) { e.preventDefault(); if (!e.repeat) UI.held.add(keyMap[k]); audioInit(); return; }
     if (e.repeat) return;
     if (k === 'i') { S.key = !S.key; syncControls(); }
-    else if (k === 'k') S.kickReq = true;
+    else if (k === 'k' || k === ' ') { e.preventDefault(); S.kickReq = true; }
     else if (k === 'e') shiftGear(1);
     else if (k === 'q') shiftGear(-1);
     else if (k === 'z') { S.turn = -1; syncControls(); }
@@ -1522,8 +1462,7 @@ function applyInputs(dt) {
   S.bF = h.has('bf') || $('#bBF').classList.contains('on') ? 1 : 0;
   S.bR = h.has('br') || $('#bBR').classList.contains('on') ? 1 : 0;
   S.horn = h.has('horn') || $('#bHorn').classList.contains('on');
-  S.startBtn = h.has('start') || $('#bStart').classList.contains('on') || (UI.autoCrank > 0);
-  if (UI.autoCrank > 0) UI.autoCrank -= dt;
+  if (UI.autoKick > 0) { UI.autoKick -= dt; UI.kickIn = (UI.kickIn || 0) - dt; if (UI.kickIn <= 0) { S.kickReq = true; UI.kickIn = 0.7; } } else UI.kickIn = 0;
   const pct = Math.round(S.thIn * 100) + '%';
   if ($('#vTh').textContent !== pct) $('#vTh').textContent = pct;
   if (!UI.sliderHeld && Math.abs($('#rTh').value - UI.slider * 100) > 0.5) $('#rTh').value = UI.slider * 100;
@@ -1564,15 +1503,13 @@ function statusText() {
   if (!S.fuseOk) return ['Main fuse blown', 'Nothing on the key circuit works'];
   if (!S.key) return [r > 60 ? 'Key off, engine stopping' : 'Key off', 'Press Key ON or I'];
   if (S.kickT > 0) return ['Kicking over', fmt(r) + ' rpm'];
-  if (S.cranking) return ['Cranking', fmt(r) + ' rpm, battery ' + S.vB.toFixed(1) + ' V, starter ' + Math.round(S.iS) + ' A'];
-  if (S.startBtn && !S.running) return [S.relay ? 'Relay closed, starter barely turning' : 'Start pressed, nothing turning', 'Battery ' + S.vB.toFixed(1) + ' V'];
   if (S.running) {
     const idle = S.th < 0.03 && r < 2600;
     const what = idle ? (S.chokeIn > 0 || F('choke_stuck') ? 'Idling on choke' : 'Idling') : (S.onStand ? 'Revving on the stand' : 'Riding');
     return [what + ', ' + fmt(r) + ' rpm', (S.head < 60 ? 'cold' : S.head > 235 ? 'overheating' : 'warm') + ', charging ' + (S.iCh > 0.05 ? '+' + S.iCh.toFixed(1) + ' A' : 'none')];
   }
   if (r > 60) return ['Engine stopping', fmt(r) + ' rpm'];
-  return ['Engine stopped', 'Press Start (hold Space) or Kick (K)'];
+  return ['Engine stopped', 'Press Kick, or K on the keyboard'];
 }
 function renderStatus() {
   const [a, b] = statusText();
@@ -1596,8 +1533,7 @@ const CH = {
   th: { n: 'Throttle %', f: () => S.th * 100, min: 0, max: 100, d: 0 },
   mis: { n: 'Misfire %', f: () => S.running || S.cranking ? (1 - S.firedAvg) * 100 : NaN, min: 0, max: 100, d: 0 },
   slip: { n: 'Clutch slip %', f: () => S.gear ? S.slip * 100 : NaN, min: 0, max: 100, d: 0 },
-  bowl: { n: 'Float bowl ml', f: () => S.bowl, min: 0, max: 8, d: 1 },
-  iS: { n: 'Starter A', f: () => S.iS, min: 0, max: 60, d: 0 }
+  bowl: { n: 'Float bowl ml', f: () => S.bowl, min: 0, max: 8, d: 1 }
 };
 const LOGN = 600;
 function buildLogger() {
@@ -1661,9 +1597,6 @@ function audioInit() {
     const n1 = C.createBufferSource(); n1.buffer = noise; n1.loop = true;
     const bp = C.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = 0.8;
     AU.mechG = C.createGain(); AU.mechG.gain.value = 0; n1.connect(bp); bp.connect(AU.mechG); AU.mechG.connect(AU.master); n1.start();
-    AU.st = C.createOscillator(); AU.st.type = 'sawtooth'; AU.st.frequency.value = 300;
-    const stl = C.createBiquadFilter(); stl.type = 'lowpass'; stl.frequency.value = 1600;
-    AU.stG = C.createGain(); AU.stG.gain.value = 0; AU.st.connect(stl); stl.connect(AU.stG); AU.stG.connect(AU.master); AU.st.start();
     AU.h1 = C.createOscillator(); AU.h1.type = 'square'; AU.h2 = C.createOscillator(); AU.h2.type = 'square';
     const hb = C.createBiquadFilter(); hb.type = 'bandpass'; hb.frequency.value = 900; hb.Q.value = 1.2;
     AU.hG = C.createGain(); AU.hG.gain.value = 0; AU.h1.connect(hb); AU.h2.connect(hb); hb.connect(AU.hG); AU.hG.connect(AU.master); AU.h1.start(); AU.h2.start();
@@ -1686,20 +1619,14 @@ function soundEvents(ev, evT) {
       if (tickVal) play(AU.tap, w + 0.01, tickVal * 0.25);
       if (F('camchain') && r < 2500) { play(AU.tap, w + 0.02, 0.18, 0.7); play(AU.tap, w + 0.05, 0.14, 0.6); }
     } else if (e === 'mis') { play(AU.puff, w, 0.25, 1, AU.lp); if (tickVal) play(AU.tap, w + 0.01, tickVal * 0.25); }
-    else if (e === 'click') play(AU.click, w, 0.5);
     else if (e === 'tick') play(AU.tick, w, 0.25);
     else if (e === 'pop') play(AU.pop, w, 0.7);
     else if (e === 'ping') play(AU.ping, w, 0.6);
-    else if (e === 'shift' || e === 'clunk' || e === 'shock') play(AU.clunk, w, e === 'shift' ? 0.3 : 0.75, e === 'shock' ? 0.8 : 1);
+    else if (e === 'shift' || e === 'clunk' || e === 'shock' || e === 'overrev') play(AU.clunk, w, e === 'shift' ? 0.3 : e === 'overrev' ? 1 : 0.75, e === 'shock' || e === 'overrev' ? 0.8 : 1);
     else if (e === 'kick') play(AU.kick, w, 0.8);
     else if (e === 'fuse' || e === 'bulb') play(AU.click, w, 0.9, 0.6);
   }
   AU.mechG.gain.setTargetAtTime(clamp(r / 9000, 0, 1) * 0.05 + (F('oil_low') && S.running ? 0.04 : 0), now, 0.08);
-  const spin = S.wm * RPM;
-  let sg = 0;
-  if (spin > 200) { sg = 0.05 + 0.12 * clamp(S.iS / 35, 0, 1); if (S.cranking && !S.running) sg *= 0.55 + 0.45 * Math.abs(Math.sin(S.cyc / 2)); }
-  AU.st.frequency.setTargetAtTime(Math.max(40, spin / 60 * 4), now, 0.03);
-  AU.stG.gain.setTargetAtTime(sg, now, 0.02);
   const hornOn = S.horn && S.keyed && !F('horn_dead') && S.vS > 6;
   const hv = S.vS / 12.6;
   AU.h1.frequency.setTargetAtTime(405 * (0.7 + 0.3 * hv), now, 0.02); AU.h2.frequency.setTargetAtTime(498 * (0.7 + 0.3 * hv), now, 0.02);
@@ -1712,12 +1639,15 @@ const EVMSG = {
   bulb: 'A bulb blew from over-voltage. Check the charging voltage.',
   seize: 'The engine seized: low oil and overheating. Top up the oil in the Fault lab to free it.',
   shock: 'Close the throttle fully when you shift (manual page 5-2).',
-  clunk: 'Clunk: the clutch is dragging as it goes into gear.'
+  clunk: 'Clunk: the clutch is dragging as it goes into gear.',
+  rollN: 'Neutral while rolling: on a rotary box, up from 4th is N. Press the heel to go back to 4th. Another toe press would be 1st.',
+  rollN1: 'Neutral while rolling: down from 1st is N, so there is no engine braking.',
+  overrev: () => `Danger: that gear needs ${fmt(Math.round(S.over / 100) * 100)} rpm at this speed. On the road the rear wheel can lock and the engine can be damaged.`
 };
 function handleEvents() {
   const ev = S.ev.splice(0), evT = S.evT.splice(0);
   soundEvents(ev, evT);
-  for (const e of ev) if (EVMSG[e] && UI.lastMsg !== e + Math.floor(S.t)) { UI.lastMsg = e + Math.floor(S.t); toast(EVMSG[e]); }
+  for (const e of ev) if (EVMSG[e] && UI.lastMsg !== e + Math.floor(S.t)) { UI.lastMsg = e + Math.floor(S.t); toast(typeof EVMSG[e] === 'function' ? EVMSG[e]() : EVMSG[e]); }
 }
 const VIEWS = [];   // per-frame view renderers: { tab, fn }
 let lastT = 0;
@@ -2156,7 +2086,6 @@ function elecDefs() {
     box('stator', 20, 50, 150, 270, 'AC magneto'), box('regrec', 210, 50, 130, 96, 'Regulator/rectifier', 'regrec'),
     box('battery', 210, 196, 130, 78, 'Battery'), box('fuse', 366, 157, 62, 46, 'Fuse'), box('mainsw', 452, 157, 84, 46, 'Key'),
     box('cdi', 210, 330, 130, 56, 'CDI'), box('coil', 210, 420, 130, 44, 'Ignition coil', 'coil'),
-    box('relay', 380, 330, 120, 60, 'Starter relay'), box('starter', 380, 440, 120, 60, 'Starting motor'), box('startsw', 540, 416, 90, 40, 'Start sw', 'startsw'),
     box('hornsw', 680, 236, 74, 34, 'Horn sw', 'horn'), box('horn', 790, 232, 84, 42, 'Horn', 'horn'),
     box('flasher', 680, 314, 84, 40, 'Flasher', 'flasher'), box('turnsw', 790, 314, 70, 40, 'Turn sw', 'flasher'),
     box('lampL', 900, 292, 86, 32, 'Left', 'flasher'), box('lampR', 900, 340, 86, 32, 'Right', 'flasher'),
@@ -2173,10 +2102,6 @@ function elecDefs() {
     w('R', [[340, 214], [356, 214], [356, 180], [366, 180]], keyedI, () => S.vB > 1),
     w('R', [[428, 180], [452, 180]], keyedI, () => S.fuseOk && S.vB > 1),
     w('Br', [[536, 180], [640, 180], [640, 583]], keyedI, () => S.vS > 1),
-    w('R', [[340, 252], [440, 252], [440, 330]], () => S.iS, () => S.vB > 1, true),
-    w('R', [[440, 390], [440, 440]], () => S.iS, () => S.relay, true),
-    w('L/W', [[640, 436], [630, 436]], () => (S.ld.relay || 0) * S.vB, () => S.vS > 1),
-    w('L/W', [[540, 436], [520, 436], [520, 360], [500, 360]], () => (S.ld.relay || 0) * S.vB, () => S.startBtn && S.vS > 1 && !F('start_sw')),
     w('Br', [[640, 300], [275, 300], [275, 330]], () => S.keyed ? 0.45 : 0, () => S.vS > 1),
     w('PU', [[170, 270], [190, 270], [190, 358], [210, 358]], () => S.w * RPM > 100 && !F('pickup_open') ? 0.2 : 0, () => S.w * RPM > 100 && !F('pickup_open')),
     w('O', [[275, 386], [275, 420]], () => S.E > 0.05 && S.w > 9 ? 1 : 0, () => S.E > 0.05 && S.w > 9),
@@ -2207,10 +2132,10 @@ function buildElec() {
   svg.style.minWidth = '760px';
   let t = '';
   t += EL.wireDefs.map((wd, i) => `<path id="w${i}" d="M${pts(wd.p)}" fill="none" stroke="${WCOL[wd.c] || '#888'}" stroke-width="${wd.heavy ? 7 : 4}" stroke-linejoin="round" stroke-linecap="round"/><path id="wf${i}" d="M${pts(wd.p)}" fill="none" stroke="var(--chip)" stroke-width="2" stroke-dasharray="3 12" stroke-linecap="round" opacity="0"/>`).join('');
-  const dots = [[640, 253], [640, 300], [640, 334], [640, 418], [640, 436], [640, 456], [640, 521], [640, 583], [600, 82], [820, 438], [356, 214]];
+  const dots = [[640, 253], [640, 300], [640, 334], [640, 418], [640, 456], [640, 521], [640, 583], [600, 82], [820, 438], [356, 214]];
   t += dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="var(--ink)"/>`).join('');
   const gnd = (x, y) => `<path d="M${x} ${y} v10 M${x - 10} ${y + 10} h20 M${x - 6} ${y + 15} h12 M${x - 2} ${y + 20} h4" stroke="var(--ink)" stroke-width="2" fill="none"/>`;
-  t += gnd(275, 274) + gnd(440, 500) + gnd(390, 390) + gnd(874, 253) + gnd(986, 324) + gnd(986, 372) + gnd(980, 458) + gnd(940, 536) + gnd(940, 598) + gnd(275, 560);
+  t += gnd(275, 274) + gnd(874, 253) + gnd(986, 324) + gnd(986, 372) + gnd(980, 458) + gnd(940, 536) + gnd(940, 598) + gnd(275, 560);
   for (const b of EL.boxDefs) {
     t += `<g class="eb" data-c="${b.comp}" data-b="${b.id}" tabindex="0" role="button" aria-label="${esc(b.title)}" style="cursor:pointer"><rect id="bx${b.id}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="7" fill="var(--chip)" stroke="var(--metal3)" stroke-width="1.5"/>`;
     t += `<text x="${b.x + 8}" y="${b.y + (b.h < 44 ? b.h / 2 + 6 : 19)}" font-size="16" font-weight="600" fill="var(--ink)">${esc(b.title)}</text>${b.h >= 44 ? `<text id="bt${b.id}" x="${b.x + 8}" y="${b.y + b.h - 8}" font-size="14" fill="var(--muted)"></text>` : ''}</g>`;
@@ -2222,6 +2147,7 @@ function buildElec() {
   // spark plug symbol
   t += `<rect x="266" y="512" width="18" height="30" rx="3" fill="#f2f2ef" stroke="var(--metal3)"/><circle id="ePlug" cx="275" cy="550" r="9" fill="url(#gSpark2)" opacity="0"/><text x="292" y="534" font-size="15" fill="var(--ink)">Spark plug</text>`;
   t += `<defs><radialGradient id="gSpark2"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="var(--spark)"/><stop offset="1" stop-color="var(--spark)" stop-opacity="0"/></radialGradient></defs>`;
+  t += `<text x="490" y="398" font-size="15" text-anchor="middle" fill="var(--muted)"><tspan x="490">Kick start only: no starter</tspan><tspan x="490" dy="20">motor, relay or start button</tspan></text>`;
   t += `<text x="646" y="198" font-size="14" fill="var(--muted)">brown: key-switched</text><text x="430" y="72" font-size="14" fill="var(--muted)">AC lighting circuit</text>`;
   svg.innerHTML = t;
   EL.wires = EL.wireDefs.map((wd, i) => ({ wd, a: document.getElementById('w' + i), f: document.getElementById('wf' + i), off: 0 }));
@@ -2258,7 +2184,7 @@ function renderElec(dt, slow) {
   setFill('horn', (S.ld.horn || 0) > 0 ? lit : 'var(--chip)');
   setFill('fuse', S.fuseOk ? 'var(--chip)' : 'color-mix(in srgb, var(--bad) 40%, var(--chip))');
   const on = 'color-mix(in srgb, var(--ok) 32%, var(--chip))';
-  setFill('swF', S.swF ? on : 'var(--chip)'); setFill('swR', S.swR ? on : 'var(--chip)'); setFill('hornsw', S.horn ? on : 'var(--chip)'); setFill('mainsw', S.key ? on : 'var(--chip)'); setFill('startsw', S.startBtn ? on : 'var(--chip)');
+  setFill('swF', S.swF ? on : 'var(--chip)'); setFill('swR', S.swR ? on : 'var(--chip)'); setFill('hornsw', S.horn ? on : 'var(--chip)'); setFill('mainsw', S.key ? on : 'var(--chip)');
   const sparkOn = S.E > 0.05 && S.w > 9 && Math.sin(S.cyc * 6) > 0.6;
   EL.plug.setAttribute('opacity', sparkOn ? clamp(S.q, 0.2, 1) : 0);
   EL.rotor.setAttribute('transform', `rotate(${((S.t * rpmOf() * 0.3) % 360).toFixed(1)} 95 222)`);
@@ -2268,8 +2194,7 @@ function renderElec(dt, slow) {
   setT('battery', `${S.vB.toFixed(2)} V`); setT('fuse', S.fuseOk ? `${S.iFuse.toFixed(1)} A` : 'BLOWN'); setT('mainsw', S.key ? (S.keyed ? 'ON' : 'ON, no feed') : 'OFF');
   setT('cdi', S.E > 0.05 ? (S.w > 9 ? 'firing' : 'armed') : (S.vS > 6 ? 'no spark' : 'no power'));
   setT('coil', S.E > 0.05 && S.w > 9 ? `${Math.round(S.q * 100)}% spark` : '');
-  setT('relay', S.relay ? 'closed' : 'open'); setT('starter', S.iS > 0.5 ? `${Math.round(S.iS)} A` : '');
-  setT('startsw', S.startBtn ? 'pressed' : ''); setT('hornsw', S.horn ? 'pressed' : ''); setT('horn', (S.ld.horn || 0) > 0 ? 'sounding' : '');
+  setT('hornsw', S.horn ? 'pressed' : ''); setT('horn', (S.ld.horn || 0) > 0 ? 'sounding' : '');
   setT('flasher', S.turn && S.flash.rate ? `${Math.round(S.flash.rate)}/min` : S.turn ? 'steady' : ''); setT('turnsw', S.turn < 0 ? 'left' : S.turn > 0 ? 'right' : 'off');
   setT('swF', S.swF ? 'closed' : 'open'); setT('swR', S.swR ? 'closed' : 'open'); setT('brake', (S.ld.brake || 0) > 0 ? 'lit' : '');
   setT('nlamp', S.gear === 0 && S.keyed && !F('neutral_sw') ? 'lit' : ''); setT('nsw', S.gear === 0 ? 'in N' : `gear ${S.gear}`);
@@ -2286,10 +2211,10 @@ function renderElec(dt, slow) {
   setTile('xI', (S.iB <= 0 ? '+' : '−') + Math.abs(S.iB).toFixed(1) + ' A', S.iB <= 0 ? 'charging' : 'discharging', S.iB > 0.3 && S.running ? 'warn' : '');
   setTile('xC', S.iCh.toFixed(1) + ' A', 'regulator output', '');
   setTile('xS', S.vS.toFixed(1) + ' V', 'brown wire', S.key && S.vS < 1 ? 'bad' : '');
-  setTile('xF', Math.round(S.iFuse / SIM.K.fuseA * 100) + '%', 'of 7 A', S.iFuse > SIM.K.fuseA ? 'bad' : '');
+  setTile('xF', Math.round(S.iFuse / SIM.K.fuseA * 100) + '%', 'of 10 A', S.iFuse > SIM.K.fuseA ? 'bad' : '');
   setTile('xL', S.set.lighting === 'AC' ? S.acV.toFixed(1) + ' V' : 'DC', 'AC lighting', S.acV > 15.5 ? 'bad' : '');
-  const rows = [['CDI unit', S.keyed ? 0.45 : 0], ['Starter relay coil', (S.ld.relay || 0) * S.vB], ['Brake light', (S.ld.brake || 0) * S.vB], ['Short circuit', (S.ld.short || 0) * S.vB], ['Horn', (S.ld.horn || 0) * S.vB], ['Turn signals', (S.ld.turn || 0) * S.vB], ['Meter indicators', (S.ld.gear || 0) * S.vB], ['Headlight (DC mode)', (S.ld.head || 0) * S.vB]].filter(r => r[1] > 0.005 || r[0] === 'CDI unit');
-  $('#loadList').innerHTML = rows.map(([n, a]) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:8px;align-items:center;margin:4px 0"><div><div style="font-size:14px">${n}</div><div class="bar"><i style="width:${clamp(a / SIM.K.fuseA * 100, 0, 100)}%"></i></div></div><div class="num" style="text-align:right">${a.toFixed(2)} A</div></div>`).join('') + `<p class="note">Bars are share of the 7 A fuse. The starter motor cable bypasses the fuse.</p>`;
+  const rows = [['CDI unit', S.keyed ? 0.45 : 0], ['Brake light', (S.ld.brake || 0) * S.vB], ['Short circuit', (S.ld.short || 0) * S.vB], ['Horn', (S.ld.horn || 0) * S.vB], ['Turn signals', (S.ld.turn || 0) * S.vB], ['Meter indicators', (S.ld.gear || 0) * S.vB], ['Headlight (DC mode)', (S.ld.head || 0) * S.vB]].filter(r => r[1] > 0.005 || r[0] === 'CDI unit');
+  $('#loadList').innerHTML = rows.map(([n, a]) => `<div style="display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:8px;align-items:center;margin:4px 0"><div><div style="font-size:14px">${n}</div><div class="bar"><i style="width:${clamp(a / SIM.K.fuseA * 100, 0, 100)}%"></i></div></div><div class="num" style="text-align:right">${a.toFixed(2)} A</div></div>`).join('') + `<p class="note">Bars are share of the 10 A fuse.</p>`;
   if (UI.selComp && slow) renderCompLive();
 }
 function renderCompInfo() {
@@ -2309,9 +2234,6 @@ function renderCompLive() {
     battery: `Live: ${S.vB.toFixed(2)} V, ${S.iB > 0 ? 'discharging ' + S.iB.toFixed(1) : 'charging ' + (-S.iB).toFixed(1)} A, about ${Math.round(S.soc * 100)}% charged, internal resistance ${(S.rb * 1000).toFixed(0)} mΩ.`,
     fuse: `Live: ${S.fuseOk ? S.iFuse.toFixed(2) + ' A flowing' : 'blown'}.`,
     mainsw: `Live: key ${S.key ? 'ON' : 'OFF'}, brown wire at ${S.vS.toFixed(1)} V.`,
-    startsw: `Live: ${S.startBtn ? 'pressed' : 'released'}.`,
-    relay: `Live: contacts ${S.relay ? 'closed' : 'open'}, starter current ${S.iS.toFixed(0)} A.`,
-    starter: `Live: motor ${fmt(S.wm * RPM)} rpm, ${S.iS.toFixed(0)} A, crank ${fmt(r)} rpm.`,
     cdi: `Live: supply ${S.vS.toFixed(1)} V, spark energy ${Math.round(S.E * 100)}%, timing ${Math.round(SIM.advance(r))}° BTDC.`,
     coil: `Live: spark quality at the plug ${Math.round(S.q * 100)}% (energy ${Math.round(S.E * 100)}%, plug fouling ${Math.round((S.e ? S.e.foul : 0) * 100)}%).`,
     horn: `Live: ${(S.ld.horn || 0) > 0 ? 'sounding, ' + ((S.ld.horn || 0) * S.vB).toFixed(1) + ' A' : 'silent'}.`,
@@ -2494,17 +2416,17 @@ function buildBench() {
     <label class="mm" for="mmSel">Probe here</label><select id="mmSel">${opts}</select>
     <div class="mm" id="mmHint"></div><div id="mmVerdict" class="verdict"></div><div class="mm" id="mmSpec"></div></div>
     <div class="panel"><h3>Operate the bike from here</h3><div class="g3">
-      <button id="qKey">Key ON</button><button id="qStart" class="hold">Hold start</button><button id="qKick">Kick</button>
+      <button id="qKey">Key ON</button><button id="qKick">Kick</button><button id="qHorn" class="hold">Horn + brake</button>
       <button id="qIdle">Throttle closed</button><button id="qGov">Hold 5,000 rpm</button><button id="qStop">Stop engine</button></div>
       <div class="g3" style="margin-top:8px"><button id="qPark12">Park 12 h</button><button id="qPark72">Park 3 days</button><button id="qCharge">Charge battery</button></div>
-      <p class="note" id="qOut">The meter reads live: press start while probing the relay, or hold 5,000 rpm for charging readings.</p></div></div>`;
+      <p class="note" id="qOut">The meter reads live: hold Horn + brake to load the battery, or hold 5,000 rpm for charging readings.</p></div></div>`;
   h += `<div class="cards">`;
   h += card('cSpark', 'Spark tester', `<svg viewBox="0 0 300 90" style="width:100%;height:auto" aria-label="Spark tester gap"><rect x="20" y="30" width="80" height="30" rx="6" fill="#f2f2ef" stroke="var(--metal3)"/><rect x="200" y="30" width="80" height="30" rx="6" fill="var(--metal2)" stroke="var(--metal3)"/><line x1="100" y1="45" x2="128" y2="45" stroke="var(--ink)" stroke-width="4"/><line x1="172" y1="45" x2="200" y2="45" stroke="var(--ink)" stroke-width="4"/><path id="spArc" d="M128 45 L140 36 L148 52 L160 38 L172 45" fill="none" stroke="var(--air)" stroke-width="4" opacity="0"/><text x="150" y="84" text-anchor="middle" font-size="14" fill="var(--muted)">6 mm test gap</text></svg>
-    <div class="row"><button id="tSpark">Crank 3 s with the starter</button><button id="tSparkK">Kick it over instead</button></div><p class="verdict" id="oSpark">Plug out, tester on the cap. The engine can’t run during this test.</p>`);
+    <div class="row"><button id="tSpark">Kick it over for 3 s</button></div><p class="verdict" id="oSpark">Plug out, tester on the cap. The engine can’t run during this test.</p>`);
   h += card('cComp', 'Compression gauge', `<div class="bar" style="height:14px"><i id="cmBar" style="width:0%"></i></div><div class="lcd" id="cmLcd" style="font-size:34px;background:var(--panel2);color:var(--ink)">–<small>kPa</small></div>
-    <div class="row"><button id="tComp">Crank 3 s, throttle wide open</button><button id="tCompW">Wet test: add a teaspoon of oil</button></div><p class="verdict" id="oComp"></p>`);
+    <div class="row"><button id="tComp">Kick 3 s, throttle wide open</button><button id="tCompW">Wet test: add a teaspoon of oil</button></div><p class="verdict" id="oComp"></p>`);
   h += card('cFlow', 'Fuel flow at the carburettor', `<div class="bar" style="height:14px"><i id="flBar" style="width:0%;background:var(--fuel)"></i></div><p class="verdict" id="oFlow">Hose off the carb into a beaker. The vacuum fuel cock only opens while the engine pulls vacuum.</p>
-    <div class="row"><button id="tFlow">Crank 3 s and collect</button><button id="tFlowV">Apply vacuum by hand pump</button></div>`);
+    <div class="row"><button id="tFlow">Kick 3 s and collect</button><button id="tFlowV">Apply vacuum by hand pump</button></div>`);
   h += card('cPlug', 'Spark plug', `<svg viewBox="0 0 300 120" style="width:100%;height:auto" aria-label="Spark plug tip"><rect x="40" y="40" width="70" height="40" fill="var(--metal2)"/><rect x="110" y="48" width="70" height="24" fill="var(--metal3)"/><path id="plIns" d="M180 52 L230 56 L230 64 L180 68 Z" fill="#d9c79a"/><rect x="230" y="57" width="18" height="6" fill="var(--ink)"/><path d="M226 74 L262 74 L262 64" fill="none" stroke="var(--ink)" stroke-width="5"/><text x="150" y="108" text-anchor="middle" font-size="14" fill="var(--muted)" id="plGapTxt"></text></svg>
     <p class="verdict" id="oPlug"></p><div class="row"><button id="tPlug">Remove and inspect</button><button id="tPlugC">Clean and regap 0.65 mm</button><button id="tPlugN">Fit a new plug</button></div>`);
   h += card('cOil', 'Oil level (dipstick)', `<svg viewBox="0 0 300 60" style="width:100%;height:auto" aria-label="Dipstick"><rect x="20" y="24" width="260" height="12" rx="6" fill="var(--metal)"/><rect id="oilFill" x="20" y="24" width="0" height="12" rx="6" fill="var(--oil)"/><line x1="150" y1="14" x2="150" y2="46" stroke="var(--ink)" stroke-width="2"/><line x1="250" y1="14" x2="250" y2="46" stroke="var(--ink)" stroke-width="2"/><text x="150" y="12" text-anchor="middle" font-size="13" fill="var(--muted)">min</text><text x="250" y="12" text-anchor="middle" font-size="13" fill="var(--muted)">max</text></svg>
@@ -2519,15 +2441,15 @@ function buildBench() {
   $('#mmSel').value = UI.bench.point;
   $('#mmSel').addEventListener('change', e => { UI.bench.point = e.target.value; testCount(); });
   $('#qKey').addEventListener('click', () => { S.key = !S.key; syncControls(); });
-  holdBtn($('#qStart'), () => { S.startBtn = true; $('#bStart').classList.add('on'); }, () => { S.startBtn = false; $('#bStart').classList.remove('on'); });
+  holdBtn($('#qHorn'), () => { $('#bHorn').classList.add('on'); $('#bBF').classList.add('on'); }, () => { $('#bHorn').classList.remove('on'); $('#bBF').classList.remove('on'); });
   $('#qKick').addEventListener('click', () => { S.kickReq = true; });
   $('#qIdle').addEventListener('click', () => { UI.gov = 0; UI.slider = 0; $('#rTh').value = 0; });
   $('#qGov').addEventListener('click', () => { if (!S.running) { $('#qOut').textContent = 'Start the engine first.'; return; } UI.gov = UI.gov ? 0 : 5000; UI.govI = 0; setPressed($('#qGov'), !!UI.gov); });
   $('#qStop').addEventListener('click', () => { S.key = false; UI.gov = 0; UI.slider = 0; syncControls(); });
   const park = h2 => { if (S.running) { $('#qOut').textContent = 'Stop the engine before parking it.'; return; } const before = S.ocv; SIM.park(S, h2); const after = 10.5 + 2.25 * Math.pow(S.soc, 0.35) - 2.05 * (S.f.batt_cell ? 1 : 0); $('#qOut').textContent = `Parked ${h2} h${S.key ? ' with the key ON' : ''}: battery now about ${Math.round(S.soc * 100)}% charged, resting near ${after.toFixed(2)} V (was ${before.toFixed(2)} V).`; testCount(); };
   $('#qPark12').addEventListener('click', () => park(12)); $('#qPark72').addEventListener('click', () => park(72));
-  $('#qCharge').addEventListener('click', () => { doRepair('Charge the battery'); $('#qOut').textContent = S.f.batt_cell ? 'Charged overnight, but it rests around 10.5 V: one cell is shorted.' : S.f.batt_sulf ? 'Charged to full. Watch the voltage while cranking.' : 'Battery charged to full on a constant-voltage charger.'; });
-  $('#tSpark').addEventListener('click', () => sparkTest(false)); $('#tSparkK').addEventListener('click', () => sparkTest(true));
+  $('#qCharge').addEventListener('click', () => { doRepair('Charge the battery'); $('#qOut').textContent = S.f.batt_cell ? 'Charged overnight, but it rests around 10.5 V: one cell is shorted.' : S.f.batt_sulf ? 'Charged to full. Watch the voltage with the horn and brake light on.' : 'Battery charged to full on a constant-voltage charger.'; });
+  $('#tSpark').addEventListener('click', sparkTest);
   $('#tComp').addEventListener('click', () => compTest(false)); $('#tCompW').addEventListener('click', () => compTest(true));
   $('#tFlow').addEventListener('click', () => flowTest(false)); $('#tFlowV').addEventListener('click', () => flowTest(true));
   $('#tPlug').addEventListener('click', plugInspect);
@@ -2568,15 +2490,13 @@ function startTest(dur, setup, sample, finish) {
 function runTestFrame(dt) {
   const T = UI.test; if (!T) return;
   T.t += dt; T.sample(T.d, dt);
-  if (T.t >= T.dur) { UI.test = null; S.noFire = false; UI.autoCrank = 0; T.finish(T.d); }
+  if (T.t >= T.dur) { UI.test = null; S.noFire = false; UI.autoKick = 0; T.finish(T.d); }
 }
-function needKey(out) { if (!S.key || !S.fuseOk) { $(out).textContent = S.fuseOk ? 'Turn the key ON first: the starter and CDI need it.' : 'The main fuse is blown, so nothing on the key circuit works.'; return true; } return false; }
-function sparkTest(kick) {
-  if (!kick && needKey('#oSpark')) return;
-  if (!S.key && kick) { $('#oSpark').textContent = 'Turn the key ON first: a DC-CDI needs battery power even when kicking.'; return; }
-  startTest(3, d => { S.noFire = true; UI.gov = 0; UI.slider = 0; if (!kick) UI.autoCrank = 3; d.e = 0; d.n = 0; d.zero = 0; d.rpm = 0; d.vmin = 99; d.k = 0; },
+function needKey(out) { if (!S.key || !S.fuseOk) { $(out).textContent = S.fuseOk ? 'Turn the key ON first: the CDI needs battery power even when kicking.' : 'The main fuse is blown, so nothing on the key circuit works.'; return true; } return false; }
+function sparkTest() {
+  if (needKey('#oSpark')) return;
+  startTest(3, d => { S.noFire = true; UI.gov = 0; UI.slider = 0; UI.autoKick = 3; d.e = 0; d.n = 0; d.zero = 0; d.rpm = 0; d.vmin = 99; },
     (d, dt) => {
-      if (kick) { d.k -= dt; if (d.k <= 0) { S.kickReq = true; d.k = 0.9; } }
       const r = rpmOf();
       if (r > 100 && r < 900) { d.e += S.E; d.n++; if (S.E < 0.05) d.zero++; d.rsum = (d.rsum || 0) + r; d.vmin = Math.min(d.vmin, S.vS); }
       d.rpm = d.n ? d.rsum / d.n : 0;
@@ -2585,19 +2505,19 @@ function sparkTest(kick) {
     },
     d => {
       $('#spArc').setAttribute('opacity', 0);
-      if (!d.n) { $('#oSpark').textContent = `The engine didn’t turn over fast enough to test (${fmt(d.rpm)} rpm). ${kick ? '' : 'Check the starting system or try the kickstarter.'}`; return; }
+      if (!d.n) { $('#oSpark').textContent = `The engine didn’t turn over fast enough to test (${fmt(d.rpm)} rpm). Check whether the kick starter is slipping.`; return; }
       const avg = d.e / d.n, intermittent = d.zero / d.n > 0.08 && avg > 0.05;
       const verdict = avg > 0.7 && !intermittent ? 'Strong blue spark jumping the gap.' : avg > 0.35 ? 'Weak, orange spark.' : avg > 0.05 ? 'Very weak or intermittent spark.' : 'No spark at all.';
-      $('#oSpark').innerHTML = `<span class="${avg > 0.7 && !intermittent ? 'ok' : 'bad'}">${verdict}</span> ${intermittent ? 'It drops out now and then. ' : ''}Cranking ${fmt(d.rpm)} rpm, CDI supply dipped to ${d.vmin.toFixed(1)} V.`;
+      $('#oSpark').innerHTML = `<span class="${avg > 0.7 && !intermittent ? 'ok' : 'bad'}">${verdict}</span> ${intermittent ? 'It drops out now and then. ' : ''}Turning at ${fmt(d.rpm)} rpm on average, lowest CDI supply ${d.vmin.toFixed(1)} V.`;
       UI.notes.spark = avg > 0.7 && !intermittent ? 'strong' : avg > 0.05 ? 'weak' : 'none';
     });
 }
 function compTest(wet) {
-  startTest(3, d => { S.noFire = true; UI.gov = 0; UI.slider = 1; UI.autoCrank = S.key ? 3 : 0; d.rpm = 0; d.k = 0; },
-    (d, dt) => { if (!S.key) { d.k -= dt; if (d.k <= 0) { S.kickReq = true; d.k = 0.6; } } const rr = rpmOf(); if (rr < 900 && UI.test.t > 0.8) d.rpm = Math.max(d.rpm, rr); const val = SIM.compression(S, wet) * clamp(UI.test.t / 2.5, 0, 1) * (d.rpm > 200 ? 1 : 0.3); $('#cmBar').style.width = clamp(val / 1400 * 100, 0, 100) + '%'; $('#cmLcd').innerHTML = `${fmt(val)}<small>kPa</small>`; },
+  startTest(3, d => { S.noFire = true; UI.gov = 0; UI.slider = 1; UI.autoKick = 3; d.rpm = 0; },
+    (d, dt) => { const rr = rpmOf(); if (rr < 900 && UI.test.t > 0.8) d.rpm = Math.max(d.rpm, rr); const val = SIM.compression(S, wet) * clamp(UI.test.t / 2.5, 0, 1) * (d.rpm > 200 ? 1 : 0.3); $('#cmBar').style.width = clamp(val / 1400 * 100, 0, 100) + '%'; $('#cmLcd').innerHTML = `${fmt(val)}<small>kPa</small>`; },
     d => {
       UI.slider = 0; $('#rTh').value = 0;
-      if (d.rpm < 200) { $('#oComp').textContent = `It only turned at ${fmt(d.rpm)} rpm, too slow for a valid reading. ${S.key ? 'Charge the battery or kick it over (turn the key off to use the kickstarter for this test).' : ''}`; return; }
+      if (d.rpm < 200) { $('#oComp').textContent = `It only turned at ${fmt(d.rpm)} rpm, too slow for a valid reading. Check whether the kick starter is slipping.`; return; }
       const v = SIM.compression(S, wet), psi = v * 0.145;
       $('#cmBar').style.width = clamp(v / 1400 * 100, 0, 100) + '%'; $('#cmLcd').innerHTML = `${fmt(v)}<small>kPa (${fmt(psi)} psi)</small>`;
       const prev = UI.notes.compDry;
@@ -2609,8 +2529,7 @@ function compTest(wet) {
     });
 }
 function flowTest(hand) {
-  if (!hand && needKey('#oFlow')) return;
-  startTest(3, d => { S.noFire = true; UI.gov = 0; UI.slider = 0; if (!hand) UI.autoCrank = 3; d.ml = 0; },
+    startTest(3, d => { S.noFire = true; UI.gov = 0; UI.slider = 0; if (!hand) UI.autoKick = 3; d.ml = 0; },
     (d, dt) => {
       const open = hand ? 1 : (S.cock > 0.5 ? 1 : 0);
       const q = 1.6 * (1 - 0.92 * F('tank_net')) * clamp(S.fuel / 0.03, 0, 1) * open;
@@ -2618,7 +2537,7 @@ function flowTest(hand) {
     },
     d => {
       const ok = d.ml > 3;
-      $('#oFlow').innerHTML = `<span class="${ok ? 'ok' : 'bad'}">${d.ml.toFixed(1)} ml in 3 s${hand ? ' with hand vacuum' : ''}.</span> ${ok ? 'A healthy, steady flow.' : d.ml > 0.3 ? 'Only a trickle: suspect the tank filter net or the fuel cock.' : S.fuel < 0.05 ? 'Nothing: the tank is empty.' : hand ? 'Nothing even with vacuum applied: the fuel cock or the net is blocked.' : 'Nothing while cranking. Try the hand vacuum pump to tell the vacuum hose from the fuel cock.'}`;
+      $('#oFlow').innerHTML = `<span class="${ok ? 'ok' : 'bad'}">${d.ml.toFixed(1)} ml in 3 s${hand ? ' with hand vacuum' : ''}.</span> ${ok ? 'A healthy, steady flow.' : d.ml > 0.3 ? 'Only a trickle: suspect the tank filter net or the fuel cock.' : S.fuel < 0.05 ? 'Nothing: the tank is empty.' : hand ? 'Nothing even with vacuum applied: the fuel cock or the net is blocked.' : 'Nothing while kicking. Try the hand vacuum pump to tell the vacuum hose from the fuel cock.'}`;
       UI.notes.fuel = ok ? 'ok' : 'none';
     });
 }
@@ -2675,7 +2594,7 @@ function confirmLeave() { UI.mys.done = true; return true; }
 const PRESETS = [
   { t: 'Stalls at idle, sometimes dies going into 1st, choke keeps it alive', f: { pilot_clog: 0.3 }, ride: true, msg: 'Pilot jet 30% blocked: lean, low idle. Click into 1st a few times (E), or pull the choke in neutral.' },
   { t: 'Dies every time it goes into 1st', f: { pilot_clog: 0.3, clutch_drag: 0.2 }, ride: true, msg: 'Lean idle plus a slightly dragging clutch. Click into 1st (E).' },
-  { t: 'Won\u2019t start on the button, kick-starts fine', f: { batt_sulf: 0.65 }, msg: 'Worn battery. Try Start, then Kick.' },
+  { t: 'Horn croaks and signals go dim with the engine off', f: { batt_sulf: 0.65 }, msg: 'Worn battery. On the Test bench, stop the engine, turn the key on and hold Horn + brake while reading the battery.' },
   { t: 'Starts, then dies after a minute or two', f: { vac_hose: 1 }, msg: 'Cracked fuel cock vacuum hose. Watch the float bowl on the Fuel and air tab.' },
   { t: 'Battery goes flat even with daily riding', f: { reg_open: 1 }, msg: 'Regulator not charging. Hold 5,000 rpm on the Test bench and read the battery.' }
 ];
@@ -2757,7 +2676,7 @@ const SYMLAB = Object.fromEntries(D.SYMPTOMS.flatMap(g => g[1]));
 UI.sel = new Set();
 function buildDiag() {
   let h = `<div class="panel" style="margin-bottom:14px"><h3>The owner’s manual quick check, in order</h3><div class="g4" id="quick">
-    ${[['1. Fuel', 'Is there fuel in the tank, and does it reach the carburettor while cranking?', 'tFlow'], ['2. Compression', 'Turn it over with the starter or kickstarter: can you feel and hear compression?', 'tComp'], ['3. Ignition', 'Pull the plug: wet or dry? Wipe it, correct the gap or replace it.', 'tPlug'], ['4. Battery', 'Open the throttle halfway and press start: quick cranking means the battery is fine; slow means check connections and charge it.', 'tChRest']].map(([t, d, b]) => `<div class="card" style="background:var(--chip)"><b>${t}</b><p style="margin:0;font-size:15px">${d}</p><button data-go="${b}">Practise on the simulator</button></div>`).join('')}
+    ${[['1. Fuel', 'Is there fuel in the tank, and does it reach the carburettor while you kick it over?', 'tFlow'], ['2. Compression', 'Push the kick lever down slowly by hand: can you feel and hear compression?', 'tComp'], ['3. Ignition', 'Pull the plug: wet or dry? Wipe it, correct the gap or replace it.', 'tPlug'], ['4. Battery', 'The manual uses the start button here, which your bike does not have. Instead, key on, engine off, sound the horn: loud and steady is fine; weak means check connections and charge it.', 'tChRest']].map(([t, d, b]) => `<div class="card" style="background:var(--chip)"><b>${t}</b><p style="margin:0;font-size:15px">${d}</p><button data-go="${b}">Practise on the simulator</button></div>`).join('')}
     </div></div>`;
   h += `<div class="split"><div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">What do you notice?</h3><button id="dgClear">Clear</button></div>` +
     D.SYMPTOMS.map(([g, list]) => `<div style="margin-top:10px"><div style="font-weight:600;margin-bottom:6px">${esc(g)}</div><div class="chips">${list.map(([id, lab]) => `<label><input type="checkbox" data-sym="${id}">${esc(lab)}</label>`).join('')}</div></div>`).join('') +
